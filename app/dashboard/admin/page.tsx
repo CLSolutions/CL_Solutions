@@ -1,9 +1,10 @@
+import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { LogoutButton } from '@/components/auth/LogoutButton';
 
-export default async function AdminDashboardPage() {
+async function AdminDashboardContent() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
@@ -21,7 +22,7 @@ export default async function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-surface text-brand-navy">
+    <>
       <header className="border-b border-white/10 bg-brand-navy text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div>
@@ -69,6 +70,27 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
       </main>
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="min-h-screen bg-brand-surface">
+      <div className="h-[73px] w-full bg-brand-navy" />
+      <div className="mx-auto max-w-6xl px-6 py-10">
+        <div className="h-28 w-full animate-pulse rounded-2xl border border-brand-border bg-white" />
+      </div>
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <div className="min-h-screen bg-brand-surface text-brand-navy">
+      <Suspense fallback={<DashboardSkeleton />}>
+        <AdminDashboardContent />
+      </Suspense>
     </div>
   );
 }
