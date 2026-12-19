@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SERVICES } from '@/lib/data/corporate';
 
 export default function HomePage() {
   return (
