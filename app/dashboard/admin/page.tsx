@@ -1,25 +1,51 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { neon } from '@neondatabase/serverless';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { LogoutButton } from '@/components/auth/LogoutButton';
+import { AdminUsersPanel, type RoleOption, type UserRow } from '@/components/admin/AdminUsersPanel';
 
 async function AdminDashboardContent() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
-  if (!token) {
-    redirect('/login');
-  }
+  if (!token) redirect('/login');
 
   const session = await verifySessionToken(token);
-  if (!session) {
-    redirect('/login');
-  }
+  if (!session) redirect('/login');
+  if (session.role !== 'ADMIN') redirect(session.dashboardPath);
 
-  if (session.role !== 'ADMIN') {
-    redirect(session.dashboardPath);
-  }
+  const sql = neon(process.env.DATABASE_URL!);
+
+  const [rolesRows, usersRows] = await Promise.all([
+    sql`
+      SELECT code, name, requires_2fa
+      FROM roles
+      WHERE code <> 'CLIENTE'
+      ORDER BY name ASC
+    `,
+    sql`
+      SELECT
+        u.id,
+        u.full_name,
+        u.email,
+        u.tipo_documento,
+        u.documento,
+        u.is_active,
+        u.two_factor_enabled,
+        r.code AS role_code,
+        r.name AS role_name
+      FROM users u
+      INNER JOIN user_roles ur ON ur.user_id = u.id
+      INNER JOIN roles r ON r.id = ur.role_id
+      ORDER BY u.created_at DESC
+      LIMIT 100
+    `,
+  ]);
+
+  const roles = rolesRows as RoleOption[];
+  const users = usersRows as UserRow[];
 
   return (
     <>
@@ -40,35 +66,7 @@ async function AdminDashboardContent() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
-        <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-brand-navy">Bienvenido, {session.fullName}</h2>
-          <p className="mt-1 text-sm text-brand-muted">
-            Has iniciado sesión correctamente en el portal corporativo.
-          </p>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-brand-border bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
-              Rol activo
-            </p>
-            <p className="mt-2 text-lg font-bold text-brand-blue">{session.role}</p>
-          </div>
-
-          <div className="rounded-xl border border-brand-border bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
-              Seguridad 2FA
-            </p>
-            <p className="mt-2 text-lg font-bold text-brand-blue">Activa</p>
-          </div>
-
-          <div className="rounded-xl border border-brand-border bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
-              Ruta asignada
-            </p>
-            <p className="mt-2 text-lg font-bold text-brand-blue">{session.dashboardPath}</p>
-          </div>
-        </div>
+        <AdminUsersPanel initialUsers={users} roles={roles} />
       </main>
     </>
   );
@@ -79,7 +77,7 @@ function DashboardSkeleton() {
     <div className="min-h-screen bg-brand-surface">
       <div className="h-[73px] w-full bg-brand-navy" />
       <div className="mx-auto max-w-6xl px-6 py-10">
-        <div className="h-28 w-full animate-pulse rounded-2xl border border-brand-border bg-white" />
+        <div className="h-48 w-full animate-pulse rounded-2xl border border-brand-border bg-white" />
       </div>
     </div>
   );
