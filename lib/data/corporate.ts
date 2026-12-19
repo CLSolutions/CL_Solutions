@@ -22,12 +22,6 @@ export interface ProductCategory {
   items: string[];
 }
 
-export const CORPORATE_METRICS = [
-  { label: 'Equipos y Servidores Atendidos', value: '500+' },
-  { label: 'Disponibilidad Garantizada', value: '99.9%' },
-  { label: 'Tiempo Medio de Respuesta', value: '< 15m' },
-  { label: 'Compromiso y Seguridad de Datos', value: '100%' },
-] as const;
 
 export const SERVICES: ServiceItem[] = [
   {
