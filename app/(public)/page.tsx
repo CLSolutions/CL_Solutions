@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { CORPORATE_METRICS, SERVICES } from '@/lib/data/corporate';
 
 export default function HomePage() {
   return (
@@ -26,16 +25,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-slate-50">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 lg:grid-cols-4 sm:px-6 lg:px-8">
-          {CORPORATE_METRICS.map((metric) => (
-            <div key={metric.label} className="border-l-2 border-blue-700 pl-4">
-              <p className="text-3xl font-bold text-slate-900">{metric.value}</p>
-              <p className="mt-1 text-sm text-slate-600">{metric.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between">
