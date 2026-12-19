@@ -4,7 +4,11 @@ import { redirect } from 'next/navigation';
 import { neon } from '@neondatabase/serverless';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { LogoutButton } from '@/components/auth/LogoutButton';
-import { AdminUsersPanel, type RoleOption, type UserRow } from '@/components/admin/AdminUsersPanel';
+import {
+  AdminUsersPanel,
+  type RoleOption,
+  type UserRow,
+} from '@/components/admin/AdminUsersPanel';
 
 async function AdminDashboardContent() {
   const cookieStore = await cookies();
@@ -22,7 +26,6 @@ async function AdminDashboardContent() {
     sql`
       SELECT code, name, requires_2fa
       FROM roles
-      WHERE code <> 'CLIENTE'
       ORDER BY name ASC
     `,
     sql`
@@ -44,7 +47,8 @@ async function AdminDashboardContent() {
     `,
   ]);
 
-  const roles = rolesRows as RoleOption[];
+  const allRoles = rolesRows as RoleOption[];
+  const employeeRoles = allRoles.filter((r) => r.code !== 'CLIENTE');
   const users = usersRows as UserRow[];
 
   return (
@@ -66,7 +70,13 @@ async function AdminDashboardContent() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
-        <AdminUsersPanel initialUsers={users} roles={roles} />
+        {/* JSX donde se renderiza el panel con las nuevas props */}
+        <AdminUsersPanel
+          initialUsers={users}
+          roles={employeeRoles}
+          allRoles={allRoles}
+          currentAdminId={String(session.sub)}
+        />
       </main>
     </>
   );
