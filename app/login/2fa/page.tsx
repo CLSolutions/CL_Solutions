@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function TwoFactorPage() {
   const router = useRouter();
@@ -37,42 +38,52 @@ export default function TwoFactorPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-center text-xl font-bold text-slate-900">
-          Verificación en dos pasos
-        </h1>
-        <p className="mt-2 text-center text-sm text-slate-600">
-          Ingresa el código de 6 dígitos de tu aplicación autenticadora.
-        </p>
+    <main className="flex min-h-screen items-center justify-center bg-brand-surface px-4 py-12">
+      <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-brand-border bg-white shadow-md">
+        <div className="bg-brand-navy px-6 py-5 text-center text-white">
+          <h1 className="text-lg font-bold tracking-tight">Verificación en dos pasos</h1>
+          <p className="mt-1 text-xs text-white/80">Seguridad 2FA — CL Solutions</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="\d{6}"
-            maxLength={6}
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            placeholder="000000"
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.4em] text-slate-900 focus:border-slate-900 focus:outline-none"
-          />
+        <div className="p-6">
+          <p className="text-center text-sm text-brand-muted">
+            Ingresa el código de 6 dígitos de tu aplicación autenticadora.
+          </p>
 
-          {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              placeholder="000000"
+              className="w-full rounded-lg border border-brand-border px-4 py-3 text-center text-2xl font-semibold tracking-[0.4em] text-brand-navy focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
+            />
 
-          <button
-            type="submit"
-            disabled={loading || code.length !== 6}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
-          >
-            {loading ? 'Validando...' : 'Verificar'}
-          </button>
-        </form>
+            {error && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || code.length !== 6}
+              className="w-full rounded-lg bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-hover focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 disabled:opacity-60"
+            >
+              {loading ? 'Validando...' : 'Verificar'}
+            </button>
+          </form>
+
+          <div className="mt-5 text-center">
+            <Link href="/login" className="text-xs font-medium text-brand-accent hover:text-brand-navy">
+              ← Volver al inicio de sesión
+            </Link>
+          </div>
+        </div>
       </div>
     </main>
   );
