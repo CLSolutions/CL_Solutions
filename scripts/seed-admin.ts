@@ -5,7 +5,8 @@ async function main() {
   const databaseUrl = process.env.DATABASE_URL;
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  const fullName = process.env.ADMIN_FULL_NAME?.trim() ?? 'Administrador CL Solutions';
+  const nombre = process.env.ADMIN_NOMBRE?.trim() ?? 'Administrador';
+  const apellido = process.env.ADMIN_APELLIDO?.trim() ?? 'CL Solutions';
   const tipoDocumento = process.env.ADMIN_TIPO_DOCUMENTO?.trim().toUpperCase() ?? 'CC';
   const documento = process.env.ADMIN_DOCUMENTO?.trim().replace(/[\s.-]/g, '').toUpperCase();
 
@@ -44,26 +45,28 @@ async function main() {
 
   const inserted = await sql`
     INSERT INTO users (
-      email,
+      nombre,
+      apellido,
       tipo_documento,
       documento,
-      full_name,
+      email,
       password_hash,
       is_active,
       two_factor_enabled,
       two_factor_secret_enc
     )
     VALUES (
-      ${email},
+      ${nombre},
+      ${apellido},
       ${tipoDocumento},
       ${documento},
-      ${fullName},
+      ${email},
       ${passwordHash},
       TRUE,
       ${Boolean(adminRole.requires_2fa)},
       ${totpSecretEnc}
     )
-    RETURNING id
+    RETURNING id, full_name
   `;
 
   const userId = inserted[0].id;
@@ -76,6 +79,7 @@ async function main() {
 
   console.log('[SEED] Usuario ADMIN creado correctamente.');
   console.log(`  ID:        ${userId}`);
+  console.log(`  Nombre:    ${inserted[0].full_name}`);
   console.log(`  Email:     ${email}`);
   console.log(`  Documento: ${tipoDocumento} ${documento}`);
   console.log(`  2FA Key:   ${totpSecret}`);
@@ -86,5 +90,5 @@ async function main() {
 
 main().catch((err) => {
   console.error('[SEED_ERROR]', err);
-  process.exit(1);
+  process.exitCode = 1;
 });
