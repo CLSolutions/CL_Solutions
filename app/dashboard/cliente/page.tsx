@@ -2,8 +2,18 @@ import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { neon } from '@neondatabase/serverless';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { LogoutButton } from '@/components/auth/LogoutButton';
+import { ProfileEditor } from '@/components/profile/ProfileEditor';
+
+interface ProfileRow {
+  nombre: string;
+  apellido: string;
+  email: string;
+  tipo_documento: string;
+  documento: string;
+}
 
 async function ClienteDashboardContent() {
   const cookieStore = await cookies();
@@ -17,6 +27,17 @@ async function ClienteDashboardContent() {
   if (session.role !== 'CLIENTE') {
     redirect(session.dashboardPath);
   }
+
+  const sql = neon(process.env.DATABASE_URL!);
+  const profileRows = await sql`
+    SELECT nombre, apellido, email, tipo_documento, documento
+    FROM users
+    WHERE id = ${session.sub}
+    LIMIT 1
+  `;
+
+  const profile = profileRows[0] as ProfileRow | undefined;
+  if (!profile) redirect('/login');
 
   return (
     <>
@@ -45,6 +66,8 @@ async function ClienteDashboardContent() {
             Has ingresado correctamente al portal de clientes de CL Solutions.
           </p>
         </section>
+
+        <ProfileEditor initialProfile={profile} canEditDocument={false} />
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm">
@@ -85,6 +108,7 @@ function ClienteDashboardSkeleton() {
       <div className="h-[73px] w-full bg-brand-navy" />
       <div className="mx-auto max-w-6xl space-y-6 px-6 py-10">
         <div className="h-28 w-full animate-pulse rounded-2xl border border-brand-border bg-white" />
+        <div className="h-56 w-full animate-pulse rounded-2xl border border-brand-border bg-white" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="h-24 animate-pulse rounded-2xl border border-brand-border bg-white" />
           <div className="h-24 animate-pulse rounded-2xl border border-brand-border bg-white" />
