@@ -172,6 +172,9 @@ export default function LoginPage() {
             >
               {loading ? 'Verificando...' : 'Iniciar sesión'}
             </button>
+            <Link href="/register" className="text-sm font-medium text-brand-accent hover:text-brand-navy">
+              ¿Eres cliente? Regístrate aquí
+            </Link>
           </form>
 
           <div className="mt-6 text-center">
