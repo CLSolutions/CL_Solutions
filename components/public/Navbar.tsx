@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
@@ -14,9 +14,22 @@ const NAV_LINKS = [
   { href: '/contacto', label: 'Contacto' },
 ] as const;
 
-export function Navbar() {
+interface NavbarProps {
+  sessionSlot?: ReactNode;
+}
+
+export function Navbar({ sessionSlot }: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const fallbackLoginButton = (
+    <Link
+      href="/login"
+      className="rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+    >
+      Acceso Portal
+    </Link>
+  );
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -44,12 +57,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
-          >
-            Acceso Portal
-          </Link>
+          {sessionSlot ?? fallbackLoginButton}
           <Link
             href="/contacto"
             className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
@@ -83,14 +91,17 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <div className="flex flex-col gap-2 pt-3 border-t border-slate-100">
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-800"
-              >
-                Acceso Portal
-              </Link>
+            <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
+              <div onClick={() => setMobileOpen(false)}>
+                {sessionSlot ?? (
+                  <Link
+                    href="/login"
+                    className="block rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-800"
+                  >
+                    Acceso Portal
+                  </Link>
+                )}
+              </div>
               <Link
                 href="/contacto"
                 onClick={() => setMobileOpen(false)}

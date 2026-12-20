@@ -6,6 +6,7 @@ import { neon } from '@neondatabase/serverless';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 import { LogoutButton } from '@/components/auth/LogoutButton';
 import { ProfileEditor } from '@/components/profile/ProfileEditor';
+import { UserHeaderAvatar } from '@/components/profile/UserHeaderAvatar';
 
 interface ProfileRow {
   nombre: string;
@@ -13,6 +14,7 @@ interface ProfileRow {
   email: string;
   tipo_documento: string;
   documento: string;
+  avatar_url: string | null;
 }
 
 interface OrgStatsRow {
@@ -73,7 +75,7 @@ async function CeoDashboardContent() {
 
   const [profileRows, statsRows, roleDistRows, directoryRows] = await Promise.all([
     sql`
-      SELECT nombre, apellido, email, tipo_documento, documento
+      SELECT nombre, apellido, email, tipo_documento, documento, avatar_url
       FROM users
       WHERE id = ${session.sub}
       LIMIT 1
@@ -175,19 +177,17 @@ async function CeoDashboardContent() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold">{session.fullName}</p>
-              <p className="text-[11px] uppercase tracking-wider text-white/70">
-                {session.role} · 2FA Activo
-              </p>
-            </div>
+            <UserHeaderAvatar
+              fullName={session.fullName}
+              subtitle={`${session.role} · 2FA Activo`}
+              initialAvatarUrl={profile.avatar_url ?? null}
+            />
             <LogoutButton />
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-8 px-6 py-10">
-        {/* Hero Ejecutivo */}
         <section
           id="resumen"
           className="overflow-hidden rounded-2xl bg-brand-navy p-6 text-white shadow-md md:p-8"
@@ -223,7 +223,6 @@ async function CeoDashboardContent() {
           </div>
         </section>
 
-        {/* KPIs reales desde Neon Postgres */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
@@ -280,7 +279,6 @@ async function CeoDashboardContent() {
           </div>
         </section>
 
-        {/* Distribución por Roles + Estado de Seguridad */}
         <section id="roles" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between border-b border-brand-border pb-4">
@@ -377,7 +375,6 @@ async function CeoDashboardContent() {
           </div>
         </section>
 
-        {/* Directorio de usuarios (Solo lectura) */}
         <section
           id="directorio"
           className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-sm"
@@ -440,7 +437,6 @@ async function CeoDashboardContent() {
           </div>
         </section>
 
-        {/* Perfil del CEO */}
         <section id="perfil">
           <ProfileEditor initialProfile={profile} canEditDocument={false} />
         </section>

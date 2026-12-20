@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Navbar } from '@/components/public/Navbar';
 import { Footer } from '@/components/public/Footer';
+import { SiteHeaderSession } from '@/components/layout/SiteHeaderSession';
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,7 +12,17 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       >
         Saltar al contenido principal
       </a>
-      <Navbar />
+      <Navbar
+        sessionSlot={
+          <Suspense
+            fallback={
+              <div className="h-9 w-28 animate-pulse rounded-md bg-slate-200" />
+            }
+          >
+            <SiteHeaderSession />
+          </Suspense>
+        }
+      />
       <main id="contenido-principal" className="flex-1">
         {children}
       </main>
