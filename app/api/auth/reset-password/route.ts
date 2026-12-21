@@ -1,7 +1,8 @@
 import crypto from 'crypto';
-import bcrypt from 'bcryptjs';
 import { NextResponse } from 'next/server';
-import { neon } from '@neondatabase/serverless';
+import { sql } from '@/lib/db';
+import { hashPassword } from '@/lib/auth/crypto';
+import { evaluatePasswordStrength } from '@/lib/auth/password-policy';
 
 export async function POST(request: Request) {
   try {
@@ -16,26 +17,26 @@ export async function POST(request: Request) {
       );
     }
 
-    if (newPassword.length < 8) {
+    const strength = evaluatePasswordStrength(newPassword);
+    if (!strength.valid) {
       return NextResponse.json(
-        { error: 'La nueva contraseña debe tener al menos 8 caracteres.' },
+        { error: strength.errorMessage },
         { status: 400 }
       );
     }
 
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-    const sql = neon(process.env.DATABASE_URL!);
 
     const tokenRows = await sql`
-      SELECT id, user_id
-      FROM password_reset_tokens
+      UPDATE password_reset_tokens
+      SET used_at = NOW()
       WHERE token_hash = ${tokenHash}
         AND used_at IS NULL
         AND expires_at > NOW()
-      LIMIT 1
+      RETURNING user_id
     `;
 
-    const tokenRecord = tokenRows[0] as { id: string; user_id: string } | undefined;
+    const tokenRecord = tokenRows[0] as { user_id: string } | undefined;
     if (!tokenRecord) {
       return NextResponse.json(
         { error: 'El enlace de recuperación ha expirado o ya fue utilizado.' },
@@ -43,20 +44,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const passwordHash = await hashPassword(newPassword);
 
-    await Promise.all([
-      sql`
-        UPDATE users
-        SET password_hash = ${passwordHash}
-        WHERE id = ${tokenRecord.user_id}
-      `,
-      sql`
-        UPDATE password_reset_tokens
-        SET used_at = NOW()
-        WHERE user_id = ${tokenRecord.user_id} AND used_at IS NULL
-      `,
-    ]);
+    await sql`
+      UPDATE users
+      SET password_hash = ${passwordHash},
+          failed_login_attempts = 0,
+          locked_until = NULL,
+          updated_at = NOW()
+      WHERE id = ${tokenRecord.user_id}
+    `;
+
+    await sql`
+      UPDATE password_reset_tokens
+      SET used_at = NOW()
+      WHERE user_id = ${tokenRecord.user_id} AND used_at IS NULL
+    `;
 
     return NextResponse.json({
       message: 'Contraseña actualizada correctamente. Ya puedes iniciar sesión.',

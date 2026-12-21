@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 
 type LoginMode = 'email' | 'document';
 type TipoDocumento = 'CC' | 'CE' | 'TI' | 'PASS';
@@ -147,15 +148,17 @@ export default function LoginPage() {
               <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
                 Contraseña
               </label>
-              <input
-                id="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="mt-1 w-full rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-navy placeholder:text-brand-muted/60 focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
+              <PasswordInput
+                 id="password"
+                 name="password"
+                 value={password}
+                 onChange={setPassword}
+                 placeholder="Tu contraseña"
+                 autoComplete="current-password"
+                 required
+                 disabled={loading}
+                 showStrengthMeter={false}
+                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </div>
 

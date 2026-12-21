@@ -3,6 +3,8 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { PasswordInput } from '@/components/ui/PasswordInput';
+import { evaluatePasswordStrength } from '@/lib/auth/password-policy';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -18,6 +20,12 @@ function ResetPasswordForm() {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+
+    const strength = evaluatePasswordStrength(password);
+    if (!strength.valid) {
+      setError(strength.errorMessage ?? 'La contraseña no cumple los requisitos de seguridad.');
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError('Las contraseñas no coinciden.');
@@ -52,7 +60,7 @@ function ResetPasswordForm() {
     <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <h1 className="text-2xl font-bold text-slate-900">Nueva contraseña</h1>
       <p className="mt-2 text-sm text-slate-600">
-        Define una nueva contraseña segura de al menos 8 caracteres.
+        Define una nueva contraseña segura (mínimo 8 caracteres, mayúscula, minúscula, número y símbolo).
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -60,14 +68,16 @@ function ResetPasswordForm() {
           <label htmlFor="password" className="block text-xs font-medium text-slate-700">
             Nueva contraseña
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
+            name="password"
             required
-            minLength={8}
+            disabled={loading}
+            autoComplete="new-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            onChange={setPassword}
+            showStrengthMeter={true}
+            className="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
           />
         </div>
 
@@ -75,14 +85,16 @@ function ResetPasswordForm() {
           <label htmlFor="confirmPassword" className="block text-xs font-medium text-slate-700">
             Confirmar contraseña
           </label>
-          <input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
+            name="confirmPassword"
             required
-            minLength={8}
+            disabled={loading}
+            autoComplete="new-password"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            onChange={setConfirmPassword}
+            showStrengthMeter={false}
+            className="mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
           />
         </div>
 

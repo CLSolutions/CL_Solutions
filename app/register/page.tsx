@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PasswordInput } from '@/components/ui/PasswordInput';
+import { evaluatePasswordStrength } from '@/lib/auth/password-policy';
 
 type TipoDocumento = 'CC' | 'CE' | 'TI' | 'PASS';
 
@@ -21,6 +23,12 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const strength = evaluatePasswordStrength(password);
+    if (!strength.valid) {
+      setError(strength.errorMessage ?? 'La contraseña no cumple los requisitos de seguridad.');
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError('Las contraseñas no coinciden.');
@@ -150,30 +158,32 @@ export default function RegisterPage() {
               <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
                 Contraseña
               </label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
+                name="password"
                 required
-                minLength={8}
+                disabled={loading}
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-navy focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
+                onChange={setPassword}
+                showStrengthMeter={true}
+                className="mt-1 rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-navy focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
               />
             </div>
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-brand-navy">
                 Confirmar contraseña
               </label>
-              <input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
+                name="confirmPassword"
                 required
-                minLength={8}
+                disabled={loading}
                 autoComplete="new-password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-navy focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
+                onChange={setConfirmPassword}
+                showStrengthMeter={false}
+                className="mt-1 rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-navy focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent"
               />
             </div>
           </div>
