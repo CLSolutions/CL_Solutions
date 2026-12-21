@@ -144,9 +144,17 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
-                Contraseña
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
+                  Contraseña
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-brand-accent hover:text-brand-navy hover:underline"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
               <input
                 id="password"
                 type="password"
@@ -172,12 +180,14 @@ export default function LoginPage() {
             >
               {loading ? 'Verificando...' : 'Iniciar sesión'}
             </button>
+
             <div className="mt-6 text-center">
               <Link href="/register" className="text-sm font-medium text-brand-accent hover:text-brand-navy">
-              ¿Eres cliente? Regístrate aquí
-            </Link>
+                ¿Eres cliente? Regístrate aquí
+              </Link>
             </div>
-            </form>
+          </form>
+
           <div className="mt-6 text-center">
             <Link href="/" className="text-sm font-medium text-brand-accent hover:text-brand-navy">
               ← Volver al sitio principal
