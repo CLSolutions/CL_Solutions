@@ -119,7 +119,8 @@ export async function POST(req: NextRequest) {
         password_hash,
         is_active,
         two_factor_enabled,
-        two_factor_secret
+        two_factor_secret_enc,
+        failed_login_attempts
       )
       VALUES (
         ${nombre},
@@ -131,7 +132,8 @@ export async function POST(req: NextRequest) {
         ${passwordHash},
         TRUE,
         ${requires2fa},
-        ${encryptedTotpSecret}
+        ${encryptedTotpSecret},
+        0
       )
       RETURNING
         id,
