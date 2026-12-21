@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { neon } from '@neondatabase/serverless';
+import { sendPasswordResetEmail } from '@/lib/email';
 
 const TOKEN_TTL_MINUTES = 30;
 const GENERIC_SUCCESS_MESSAGE =
@@ -38,13 +39,19 @@ export async function POST(request: Request) {
         VALUES (${user.id}, ${tokenHash}, ${expiresAt})
       `;
 
-      const origin = new URL(request.url).origin;
+      const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '');
+      const origin = configuredOrigin || new URL(request.url).origin;
       const resetUrl = `${origin}/reset-password?token=${rawToken}`;
 
-      if (process.env.NODE_ENV !== 'production') {
-        console.info(`[DEV_PASSWORD_RESET] ${user.email}: ${resetUrl}`);
+      try {
+        await sendPasswordResetEmail({
+          to: user.email,
+          resetUrl,
+          ttlMinutes: TOKEN_TTL_MINUTES,
+        });
+      } catch (mailError) {
+        console.error('[FORGOT_PASSWORD_SMTP_ERROR]', mailError);
       }
-      // En producción, conectar aquí el proveedor SMTP (Resend / SendGrid / Nodemailer)
     }
 
     return NextResponse.json({ message: GENERIC_SUCCESS_MESSAGE });
