@@ -60,7 +60,7 @@ export default function LoginPage() {
         </div>
 
         <div className="p-8">
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-brand-surface p-1 border border-brand-border">
+          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-brand-border bg-brand-surface p-1">
             <button
               type="button"
               onClick={() => {
@@ -144,11 +144,9 @@ export default function LoginPage() {
             )}
 
             <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
-                  Contraseña
-                </label>
-              </div>
+              <label htmlFor="password" className="block text-sm font-medium text-brand-navy">
+                Contraseña
+              </label>
               <input
                 id="password"
                 type="password"
@@ -175,14 +173,17 @@ export default function LoginPage() {
               {loading ? 'Verificando...' : 'Iniciar sesión'}
             </button>
 
-            <div className="mt-6 text-center">
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-medium text-brand-accent hover:text-brand-navy hover:underline"
-                >
-                  ¿Olvidaste tu contraseña?
-                </Link>
-              <Link href="/register" className="text-sm font-medium text-brand-accent hover:text-brand-navy">
+            <div className="mt-4 flex flex-col items-center gap-2 text-center">
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-brand-accent hover:text-brand-navy hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+              <Link
+                href="/register"
+                className="text-sm font-medium text-brand-accent hover:text-brand-navy hover:underline"
+              >
                 ¿Eres cliente? Regístrate aquí
               </Link>
             </div>
