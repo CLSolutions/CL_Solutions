@@ -170,8 +170,51 @@ export function SupportOperationsManager() {
   }, []);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    let cancelled = false;
+
+    async function fetchInitialData() {
+      try {
+        const [cRes, aRes, mRes] = await Promise.all([
+          fetch('/api/companies'),
+          fetch('/api/assets'),
+          fetch('/api/maintenance'),
+        ]);
+
+        if (!cRes.ok || !aRes.ok || !mRes.ok) {
+          throw new Error('No se pudieron cargar los datos de soporte.');
+        }
+
+        const [cData, aData, mData] = await Promise.all([
+          cRes.json(),
+          aRes.json(),
+          mRes.json(),
+        ]);
+
+        if (!cancelled) {
+          setCompanies(cData.items ?? []);
+          setAssets(aData.items ?? []);
+          setLogs(mData.items ?? []);
+        }
+      } catch {
+        if (!cancelled) {
+          setFeedback({
+            type: 'error',
+            text: 'Error al cargar la información del servidor.',
+          });
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void fetchInitialData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredAssetsForForm = useMemo(() => {
     if (!mCompanyId) return assets;
